@@ -1,4 +1,8 @@
 // switches between Home, Database, and About pages
+const db = window.supabase.createClient(
+  "https://yqrtfwuaamgiobjjlyif.supabase.co",
+  "sb_publishable_zJO5uVCwh-MujlFOSpDZtQ_tHgZhcKN"
+);
 const navButtons = document.querySelectorAll(".nav-btn");
 const pages = document.querySelectorAll(".page");
 
