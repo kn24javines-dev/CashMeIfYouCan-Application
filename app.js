@@ -139,7 +139,9 @@ const ASSIGNED_DFA_FIELDS = [
   "orderNumber",
   "expectedAmount",
   "amountPaid",
-  "recipientName"
+  "recipientName",
+  "accountNumber",
+  "referenceNumber"
 ];
 
 const DFA_STEP_DELAY_MS = 650;
@@ -149,6 +151,13 @@ let dfaRunCounter = 0;
 let lastSubmittedPayload = null;
 const dfaResultsCache = {};
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+// Fields whose whitespace is ignored (e.g. "0917 123 4567" is treated as "09171234567")
+const WHITESPACE_IGNORED_FIELDS = ["accountNumber", "referenceNumber"];
+function normalizeFieldValue(fieldKey, rawValue) {
+  const value = rawValue || "";
+  return WHITESPACE_IGNORED_FIELDS.includes(fieldKey) ? value.replace(/\s+/g, "") : value;
+}
 
 const DFA_SPECS = {
   orderNumber: {
@@ -223,7 +232,7 @@ const DFA_SPECS = {
   expectedAmount: buildAmountSpec("Q22", "Q23", "Q24", "Q25"),
   amountPaid: buildAmountSpec("Q22", "Q23", "Q24", "Q25"),
 
-recipientName: {
+  recipientName: {
     start: "Q39",
     accepting: ["Q40"],
     step(state, ch) {
@@ -270,7 +279,29 @@ recipientName: {
         </svg>
       `;
     }
-  }
+  },
+
+  // GCash account number: 09 + 9 digits (11 total). Q42 start, Q53 accepting, Q54 trap
+  accountNumber: buildChainSpec({
+    states: Array.from({ length: 12 }, (_, i) => `Q${42 + i}`),
+    trap: "Q54",
+    trapEdges: { Q42: "1-9", Q43: "0-8", Q53: "0-9" },
+    transitions: [
+      { label: "0", test: (ch) => ch === "0" },
+      { label: "9", test: (ch) => ch === "9" },
+      ...Array(9).fill({ label: "0-9", test: (ch) => /^\d$/.test(ch) })
+    ],
+    loopLabel: "0-9"
+  }),
+
+  // GCash reference number: exactly 13 digits. Q55 start, Q68 accepting, Q69 trap
+  referenceNumber: buildChainSpec({
+    states: Array.from({ length: 14 }, (_, i) => `Q${55 + i}`),
+    trap: "Q69",
+    trapEdges: { Q68: "0-9 (extra digit)" },
+    transitions: Array(13).fill({ label: "0-9", test: (ch) => /^\d$/.test(ch) }),
+    loopLabel: "0-9 (extra digit)"
+  })
 };
 
 function buildAmountSpec(s0, s1, s2, s3) {
@@ -338,6 +369,135 @@ function buildAmountSpec(s0, s1, s2, s3) {
   };
 }
 
+// Generic linear-chain DFA builder.
+// states      = ordered chain of states; the last one is the accepting state
+// trap        = the invalid/trap state
+// transitions = one { label, test(ch) } per chain edge (states[i] -> states[i+1])
+// trapEdges   = { state: edgeLabel } for the ONLY chain states that have an edge to the trap. A failed read from
+//               one of these goes to the trap; from any other state the DFA just stops (rejects).
+function buildChainSpec({ states, trap, transitions, trapEdges, loopLabel = "any" }) {
+  const trapFrom = Object.keys(trapEdges);
+  const n = states.length;
+  const last = states[n - 1];
+
+  return {
+    start: states[0],
+    accepting: [last],
+
+    step(state, ch) {
+      const idx = states.indexOf(state);
+      if (idx === -1) return { next: trap, edge: `e_${trap}_${trap}` }; // already in trap
+      if (idx < transitions.length && transitions[idx].test(ch)) {
+        const next = states[idx + 1];
+        return { next, edge: `e_${state}_${next}` };
+      }
+      if (trapFrom.includes(state)) return { next: trap, edge: `e_${state}_${trap}` };
+      return { next: state, edge: null, reject: true }; // no outgoing edge for this input
+    },
+
+    // Snake layout: 5 states per row, rows alternate left->right / right->left.
+    // The trap sits on the LAST row at column 4 (or further right if needed). A trap edge from a state on that row is drawn
+    // straight; trap edges from earlier states (row 0) are routed over the top and down the right side.
+    renderSvg() {
+      const PER_ROW = 5, gap = 100, x0 = 80, rowGap = 90, r = 17;
+      const n = states.length;
+      const lastRow = Math.floor((n - 1) / PER_ROW);
+      const colOf = (i) => {
+        const row = Math.floor(i / PER_ROW), c = i % PER_ROW;
+        return row % 2 === 0 ? c : PER_ROW - 1 - c;
+      };
+      const rowOf = (i) => Math.floor(i / PER_ROW);
+
+      const trapIdx = Object.keys(trapEdges).map((st) => states.indexOf(st)).sort((p, q) => p - q);
+      const elbows = trapIdx.filter((i) => rowOf(i) !== lastRow);   // routed over the top
+      const straight = trapIdx.filter((i) => rowOf(i) === lastRow); // same row as the trap
+      const m = elbows.length;
+
+      const routeY = (k) => 20 + k * 22;
+      const rowY = (row) => (m > 0 ? routeY(m - 1) + 55 : 50) + row * rowGap;
+      // trap column: normally column 4, pushed right when the last chain state is too close to it
+      const trapCol = Math.max(PER_ROW - 1, colOf(n - 1) + 2);
+      const cxMax = x0 + trapCol * gap;
+      const width = m > 0 ? cxMax + 36 + m * 26 + 24 : cxMax + 60;
+
+      const px = (i) => x0 + colOf(i) * gap;
+      const py = (i) => rowY(rowOf(i));
+      const rad = (i) => (i === n - 1 ? r + 3 : r);
+      const tx = cxMax, ty = rowY(lastRow), tr = r;
+      const height = ty + 95;
+      const lbl = (x, y, text) =>
+        `<text x="${x}" y="${y}" class="dfa-edge-label" style="text-anchor:middle">${text}</text>`;
+
+      let svg = `
+        <svg viewBox="0 0 ${width} ${height}">
+          <defs>
+            <marker id="arr-d" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="currentColor" />
+            </marker>
+          </defs>
+          <text x="8" y="${py(0) + 4}" class="dfa-edge-label">START</text>
+          <line id="e_start" x1="42" y1="${py(0)}" x2="${px(0) - r - 3}" y2="${py(0)}" class="dfa-edge" marker-end="url(#arr-d)" />
+      `;
+
+      // main snake chain
+      for (let i = 0; i < transitions.length; i++) {
+        const ax = px(i), ay = py(i), bx = px(i + 1), by = py(i + 1);
+        const len = Math.hypot(bx - ax, by - ay) || 1;
+        const ux = (bx - ax) / len, uy = (by - ay) / len;
+        const x1 = ax + ux * rad(i), y1 = ay + uy * rad(i);
+        const x2 = bx - ux * (rad(i + 1) + 2), y2 = by - uy * (rad(i + 1) + 2);
+        svg += `<line id="e_${states[i]}_${states[i + 1]}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="dfa-edge" marker-end="url(#arr-d)" />`;
+        if (uy === 0) {
+          svg += lbl((x1 + x2) / 2, y1 - 10, transitions[i].label);              // horizontal step: label above
+        } else {
+          svg += `<text x="${x1 + 10}" y="${(y1 + y2) / 2 + 4}" class="dfa-edge-label" style="text-anchor:start">${transitions[i].label}</text>`; // turn: label beside
+        }
+      }
+
+      // trap edges from states in the last row: straight line into the trap
+      straight.forEach((i) => {
+        const x1 = px(i) + rad(i), x2 = tx - tr - 3, y = ty;
+        svg += `<line id="e_${states[i]}_${trap}" x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" class="dfa-edge" marker-end="url(#arr-d)" />`;
+        svg += lbl((x1 + x2) / 2, y - 10, trapEdges[states[i]]);
+      });
+
+      // trap edges from earlier states: over the top, down the right margin, into the trap from the right
+      elbows.forEach((i, k) => {
+        const yk = routeY(k);
+        const xm = cxMax + 36 + (m - 1 - k) * 26 + 26;
+        const yEnd = ty + ((m - 1) / 2 - k) * 16;
+        const xEnd = tx + Math.sqrt(tr * tr - (yEnd - ty) * (yEnd - ty)) + 3;
+        svg += `<path id="e_${states[i]}_${trap}" d="M ${px(i)} ${py(i) - rad(i)} L ${px(i)} ${yk} L ${xm} ${yk} L ${xm} ${yEnd} L ${xEnd} ${yEnd}" class="dfa-edge" style="fill:none" marker-end="url(#arr-d)" />`;
+        svg += lbl(px(i) + 40, yk - 5, trapEdges[states[i]]);
+      });
+
+      // trap self-loop
+      svg += `
+        <path id="e_${trap}_${trap}" d="M ${tx + 12} ${ty + 14} C ${tx + 34} ${ty + 50}, ${tx - 34} ${ty + 50}, ${tx - 12} ${ty + 14}" class="dfa-edge" marker-end="url(#arr-d)" />
+        ${lbl(tx, ty + 62, loopLabel)}
+      `;
+
+      // states
+      states.forEach((st, i) => {
+        const isFinal = i === n - 1;
+        svg += `
+          <g id="state_${st}" class="dfa-state">
+            <circle cx="${px(i)}" cy="${py(i)}" r="${rad(i)}" class="dfa-node-outer" />
+            ${isFinal ? `<circle cx="${px(i)}" cy="${py(i)}" r="${r - 2}" class="dfa-node-inner" />` : ""}
+            <text x="${px(i)}" y="${py(i)}" class="dfa-node-label">${st}</text>
+          </g>`;
+      });
+      svg += `
+          <g id="state_${trap}" class="dfa-state">
+            <circle cx="${tx}" cy="${ty}" r="${tr}" class="dfa-node-outer" />
+            <text x="${tx}" y="${ty}" class="dfa-node-label">${trap}</text>
+          </g>
+        </svg>`;
+      return svg;
+    }
+  };
+}
+
 function paintDfaState(stateId, mode, edgeId = null) {
   dfaCanvas.querySelectorAll(".dfa-state").forEach((el) => {
     el.classList.remove("active", "accepted", "rejected");
@@ -377,7 +537,8 @@ function renderDfaBase(fieldKey) {
   return true;
 }
 
-function computeDfaSteps(fieldKey, rawValue) {
+function computeDfaSteps(fieldKey, rawInput) {
+  const rawValue = normalizeFieldValue(fieldKey, rawInput);
   const spec = DFA_SPECS[fieldKey];
   const ctx = { decCount: 0 };
   let current = spec.start;
@@ -406,7 +567,8 @@ function computeDfaSteps(fieldKey, rawValue) {
   };
 }
 
-async function animateDfaField(fieldKey, rawValue, runId) {
+async function animateDfaField(fieldKey, rawInput, runId) {
+  const rawValue = normalizeFieldValue(fieldKey, rawInput);
   const hasSpec = renderDfaBase(fieldKey);
   if (!hasSpec) return;
 
@@ -499,8 +661,8 @@ claimForm.addEventListener("submit", async (event) => {
     expectedAmount: fieldMap.expectedAmount.value.trim(),
     amountPaid: fieldMap.amountPaid.value.trim(),
     recipientName: fieldMap.recipientName.value.trim(),
-    accountNumber: fieldMap.accountNumber.value.trim(),
-    referenceNumber: fieldMap.referenceNumber.value.trim()
+    accountNumber: normalizeFieldValue("accountNumber", fieldMap.accountNumber.value),
+    referenceNumber: normalizeFieldValue("referenceNumber", fieldMap.referenceNumber.value)
   };
 
   try {
