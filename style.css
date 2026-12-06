@@ -8,6 +8,12 @@
   --black: #000000;
   --muted: #5c6b7a;
   --border: #dce6f2;
+  --error-red: #d93025;
+  --error-bg: #fde8e8;
+  --success-green: #137333;
+  --success-bg: #e6f7ed;
+  --warn-amber: #b06000;
+  --warn-bg: #fef7e0;
   --font-title: "Montserrat", sans-serif;
   --font-body: "Poppins", sans-serif;
 }
@@ -107,7 +113,7 @@ body::before {
 /* Page Switching */
 .page {
   display: none;
-  max-width: 1100px;
+  max-width: 1400px;
   margin: 1.75rem auto;
   padding: 0 1rem;
 }
@@ -141,7 +147,7 @@ body::before {
 
 .workspace {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr 2fr;
   gap: 1.25rem;
   align-items: stretch;
 }
@@ -185,15 +191,42 @@ body::before {
 .field input {
   width: 100%;
   padding: 0.55rem 0.7rem;
-  border: 1px solid var(--border);
+  border: 1.5px solid var(--border);
   border-radius: 6px;
   font-size: 0.95rem;
   background-color: #ffffff;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
 .field input:focus {
   outline: none;
   border-color: var(--gcash-blue);
+}
+
+/* Invalid Field Highlight */
+.field.has-error label {
+  color: var(--error-red);
+}
+
+.field.has-error input {
+  border-color: var(--error-red);
+  background-color: #fff8f8;
+}
+
+.field.has-error input:focus {
+  border-color: var(--error-red);
+}
+
+.field-error {
+  display: none;
+  color: var(--error-red);
+  font-size: 0.8rem;
+  font-weight: 500;
+  margin-top: 0.28rem;
+}
+
+.field.has-error .field-error {
+  display: block;
 }
 
 .actions {
@@ -214,6 +247,11 @@ body::before {
 
 .btn-primary:hover {
   background-color: var(--gcash-dark);
+}
+
+.btn-primary:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
 }
 
 .btn-secondary,
@@ -260,6 +298,209 @@ body::before {
   display: none;
 }
 
+/* DFA State Diagram Viewer */
+.diagram-blank.dfa-viewer {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.65rem;
+  min-height: 340px;
+  padding: 0.9rem 1rem;
+  background-color: #ffffff;
+  border: 1.5px solid var(--border);
+  color: var(--text);
+}
+
+.diagram-blank.dfa-viewer.hidden {
+  display: none;
+}
+
+.dfa-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.dfa-select-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--gcash-dark);
+  white-space: nowrap;
+}
+
+.dfa-select {
+  flex: 1;
+  max-width: 260px;
+  padding: 0.4rem 0.65rem;
+  border: 1.5px solid var(--border);
+  border-radius: 6px;
+  background-color: var(--gcash-soft);
+  color: var(--text);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dfa-select:focus {
+  outline: none;
+  border-color: var(--gcash-blue);
+  background-color: #ffffff;
+}
+
+.dfa-canvas {
+  width: 100%;
+  min-height: 230px;
+  max-height: 290px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #ffffff;
+  border: none;
+  border-radius: 0;
+  padding: 0.25rem 0;
+  overflow: hidden;
+}
+
+.dfa-canvas svg {
+  width: 100%;
+  max-width: 100%;
+  max-height: 270px;
+  height: auto;
+  display: block;
+}
+
+.dfa-unassigned {
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.88rem;
+  padding: 1.25rem;
+}
+
+.dfa-node-outer {
+  fill: #ffffff;
+  stroke: #1e293b;
+  stroke-width: 2;
+  transition: fill 0.18s ease, stroke 0.18s ease;
+}
+
+.dfa-node-inner {
+  fill: none;
+  stroke: #1e293b;
+  stroke-width: 1.6;
+  transition: stroke 0.18s ease;
+}
+
+.dfa-node-label {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 700;
+  fill: #1e293b;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.dfa-edge {
+  stroke: #64748b;
+  stroke-width: 1.6;
+  fill: none;
+  transition: stroke 0.18s ease;
+}
+
+.dfa-edge-label {
+  font-family: var(--font-body);
+  font-size: 10.5px;
+  font-weight: 600;
+  fill: #334155;
+  text-anchor: middle;
+}
+
+.dfa-state.active .dfa-node-outer {
+  fill: #e0f0ff;
+  stroke: var(--gcash-blue);
+  stroke-width: 2.6;
+}
+.dfa-state.active .dfa-node-inner {
+  stroke: var(--gcash-blue);
+}
+.dfa-state.active .dfa-node-label {
+  fill: var(--gcash-dark);
+}
+.dfa-edge.active {
+  stroke: var(--gcash-blue);
+  stroke-width: 2.5;
+}
+
+.dfa-state.accepted .dfa-node-outer {
+  fill: var(--success-bg);
+  stroke: var(--success-green);
+  stroke-width: 2.6;
+}
+.dfa-state.accepted .dfa-node-inner {
+  stroke: var(--success-green);
+}
+.dfa-state.accepted .dfa-node-label {
+  fill: var(--success-green);
+}
+.dfa-edge.accepted {
+  stroke: var(--success-green);
+  stroke-width: 2.2;
+}
+
+.dfa-state.rejected .dfa-node-outer {
+  fill: var(--error-bg);
+  stroke: var(--error-red);
+  stroke-width: 2.6;
+}
+.dfa-state.rejected .dfa-node-inner {
+  stroke: var(--error-red);
+}
+.dfa-state.rejected .dfa-node-label {
+  fill: var(--error-red);
+}
+.dfa-edge.rejected {
+  stroke: var(--error-red);
+  stroke-width: 2.2;
+}
+
+.dfa-readout {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.82rem;
+}
+
+.dfa-trace {
+  color: var(--muted);
+  flex: 1;
+}
+
+.dfa-verdict {
+  padding: 0.22rem 0.65rem;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+.dfa-verdict.idle {
+  background-color: var(--gcash-soft);
+  color: var(--muted);
+}
+.dfa-verdict.running {
+  background-color: #e0f0ff;
+  color: var(--gcash-dark);
+}
+.dfa-verdict.accepted {
+  background-color: var(--success-bg);
+  color: var(--success-green);
+}
+.dfa-verdict.rejected {
+  background-color: var(--error-bg);
+  color: var(--error-red);
+}
+
 /* Database Table */
 .table-wrap {
   overflow-x: auto;
@@ -292,13 +533,18 @@ th {
 }
 
 .badge.clean {
-  background-color: #e6f7ed;
-  color: #137333;
+  background-color: var(--success-bg);
+  color: var(--success-green);
 }
 
 .badge.dupe {
-  background-color: #fde8e8;
-  color: #c5221f;
+  background-color: var(--error-bg);
+  color: var(--error-red);
+}
+
+.badge.mismatch {
+  background-color: var(--warn-bg);
+  color: var(--warn-amber);
 }
 
 .tutorial-list {

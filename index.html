@@ -40,35 +40,41 @@
       <!-- Left Side: Input Fields -->
       <section class="card input-panel">
         <h2>PAYMENT DETAILS</h2>
-        <form id="claim-form" onsubmit="return false;">
-          <div class="field">
+        <form id="claim-form" novalidate>
+          <div class="field" data-field="orderNumber">
             <label for="order-no">Order Number</label>
             <input type="text" id="order-no" placeholder="e.g., ORD-001" />
+            <small class="field-error" aria-live="polite"></small>
           </div>
 
-          <div class="field">
+          <div class="field" data-field="expectedAmount">
             <label for="expected-amount">Expected Amount (PHP)</label>
             <input type="text" id="expected-amount" placeholder="e.g., 250.00" />
+            <small class="field-error" aria-live="polite"></small>
           </div>
 
-          <div class="field">
+          <div class="field" data-field="amountPaid">
             <label for="amount-paid">Amount Paid (PHP)</label>
             <input type="text" id="amount-paid" placeholder="e.g., 250.00" />
+            <small class="field-error" aria-live="polite"></small>
           </div>
 
-          <div class="field">
+          <div class="field" data-field="recipientName">
             <label for="recipient-name">Recipient Name</label>
             <input type="text" id="recipient-name" placeholder="e.g., Juan Dela Cruz" />
+            <small class="field-error" aria-live="polite"></small>
           </div>
 
-          <div class="field">
+          <div class="field" data-field="accountNumber">
             <label for="account-no">GCash Account Number</label>
             <input type="text" id="account-no" placeholder="09XXXXXXXXX" />
+            <small class="field-error" aria-live="polite"></small>
           </div>
 
-          <div class="field">
+          <div class="field" data-field="referenceNumber">
             <label for="ref-no">GCash Reference Number</label>
             <input type="text" id="ref-no" placeholder="e.g., 1234 567 890123" />
+            <small class="field-error" aria-live="polite"></small>
           </div>
 
           <div class="actions">
@@ -87,8 +93,25 @@
           </button>
         </div>
 
-        <div id="diagram-space" class="diagram-blank">
-          <p>Visualization Space</p>
+        <div id="diagram-space" class="diagram-blank dfa-viewer">
+          <div class="dfa-controls">
+            <label for="dfa-field-select" class="dfa-select-label">Watch DFA for:</label>
+            <select id="dfa-field-select" class="dfa-select">
+              <option value="orderNumber">Order Number</option>
+              <option value="expectedAmount">Expected Amount (PHP)</option>
+              <option value="amountPaid">Amount Paid (PHP)</option>
+              <option value="recipientName">Recipient Name</option>
+              <option value="accountNumber">GCash Account Number</option>
+              <option value="referenceNumber">GCash Reference Number</option>
+            </select>
+          </div>
+
+          <div id="dfa-canvas" class="dfa-canvas" aria-live="polite"></div>
+
+          <div class="dfa-readout">
+            <div id="dfa-trace" class="dfa-trace">Click VERIFY PAYMENT to animate DFA states.</div>
+            <div id="dfa-verdict" class="dfa-verdict idle">Idle</div>
+          </div>
         </div>
       </section>
     </div>
@@ -98,7 +121,7 @@
   <main id="database" class="page">
     <section class="card">
       <h2>Recorded Transactions</h2>
-      <p class="muted">Sample placeholder table for UI preview.</p>
+      <p class="muted">Live payment verification logs from Supabase.</p>
       <div class="table-wrap">
         <table>
           <thead>
@@ -113,20 +136,7 @@
           </thead>
           <tbody>
             <tr>
-              <td>ORD-001</td>
-              <td>1000234567890</td>
-              <td>Juan Dela Cruz</td>
-              <td>₱150.00</td>
-              <td>₱150.00</td>
-              <td><span class="badge clean">Verified</span></td>
-            </tr>
-            <tr>
-              <td>ORD-002</td>
-              <td>1000234567890</td>
-              <td>Juan Dela Cruz</td>
-              <td>₱200.00</td>
-              <td>₱200.00</td>
-              <td><span class="badge dupe">Duplicate</span></td>
+              <td colspan="6" class="muted">Loading transactions...</td>
             </tr>
           </tbody>
         </table>
@@ -148,7 +158,7 @@
       <ol class="tutorial-list">
         <li>Go to the <strong>Home</strong> tab and fill in the order and GCash payment details.</li>
         <li>Toggle the <strong>DFA State Diagram</strong> space on or off on the right as needed.</li>
-        <li>Click <strong>VERIFY PAYMENT</strong> to check the entry (backend logic coming next).</li>
+        <li>Click <strong>VERIFY PAYMENT</strong> to check the entry and record the claim.</li>
         <li>Open the <strong>Database</strong> tab to view recorded transactions.</li>
       </ol>
 
@@ -161,7 +171,7 @@
     </section>
   </main>
 
-  <script src="app.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="app.js"></script>
 </body>
 </html>
