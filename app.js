@@ -160,17 +160,18 @@ function normalizeFieldValue(fieldKey, rawValue) {
 }
 
 const DFA_SPECS = {
+  // Order number: Q0 start, Q5 accepting, Q6 trap
   orderNumber: {
-    start: "Q15",
-    accepting: ["Q21"],
+    start: "Q0",
+    accepting: ["Q5"],
     step(state, ch) {
-      if (state === "Q15") return ch.toUpperCase() === "O" ? { next: "Q16", edge: "e_15_16" } : { next: "Q20", edge: "e_15_20" };
-      if (state === "Q16") return ch.toUpperCase() === "R" ? { next: "Q17", edge: "e_16_17" } : { next: "Q20", edge: "e_16_20" };
-      if (state === "Q17") return ch.toUpperCase() === "D" ? { next: "Q18", edge: "e_17_18" } : { next: "Q20", edge: "e_17_20" };
-      if (state === "Q18") return ch === "-" ? { next: "Q19", edge: "e_18_19" } : { next: "Q20", edge: "e_18_20" };
-      if (state === "Q19") return /\d/.test(ch) ? { next: "Q21", edge: "e_19_21" } : { next: "Q20", edge: "e_19_20" };
-      if (state === "Q21") return /\d/.test(ch) ? { next: "Q21", edge: "e_21_21" } : { next: "Q20", edge: "e_21_20" };
-      return { next: "Q20", edge: "e_20_20" };
+      if (state === "Q0") return ch.toUpperCase() === "O" ? { next: "Q1", edge: "e_0_1" } : { next: "Q6", edge: "e_0_6" };
+      if (state === "Q1") return ch.toUpperCase() === "R" ? { next: "Q2", edge: "e_1_2" } : { next: "Q6", edge: "e_1_6" };
+      if (state === "Q2") return ch.toUpperCase() === "D" ? { next: "Q3", edge: "e_2_3" } : { next: "Q6", edge: "e_2_6" };
+      if (state === "Q3") return ch === "-" ? { next: "Q4", edge: "e_3_4" } : { next: "Q6", edge: "e_3_6" };
+      if (state === "Q4") return /\d/.test(ch) ? { next: "Q5", edge: "e_4_5" } : { next: "Q6", edge: "e_4_6" };
+      if (state === "Q5") return /\d/.test(ch) ? { next: "Q5", edge: "e_5_5" } : { next: "Q6", edge: "e_5_6" };
+      return { next: "Q6", edge: "e_6_6" };
     },
     renderSvg() {
       return `
@@ -184,73 +185,76 @@ const DFA_SPECS = {
           <line id="e_start" x1="52" y1="72" x2="74" y2="72" class="dfa-edge" marker-end="url(#arr)" />
 
           <!-- Main row transitions (centers at x: 96, 180, 264, 348, 432, 522; y = 72) -->
-          <line id="e_15_16" x1="115" y1="72" x2="158" y2="72" class="dfa-edge" marker-end="url(#arr)" />
+          <line id="e_0_1" x1="115" y1="72" x2="158" y2="72" class="dfa-edge" marker-end="url(#arr)" />
           <text x="136.5" y="62" class="dfa-edge-label">O</text>
 
-          <line id="e_16_17" x1="199" y1="72" x2="242" y2="72" class="dfa-edge" marker-end="url(#arr)" />
+          <line id="e_1_2" x1="199" y1="72" x2="242" y2="72" class="dfa-edge" marker-end="url(#arr)" />
           <text x="220.5" y="62" class="dfa-edge-label">R</text>
 
-          <line id="e_17_18" x1="283" y1="72" x2="326" y2="72" class="dfa-edge" marker-end="url(#arr)" />
+          <line id="e_2_3" x1="283" y1="72" x2="326" y2="72" class="dfa-edge" marker-end="url(#arr)" />
           <text x="304.5" y="62" class="dfa-edge-label">D</text>
 
-          <line id="e_18_19" x1="367" y1="72" x2="410" y2="72" class="dfa-edge" marker-end="url(#arr)" />
+          <line id="e_3_4" x1="367" y1="72" x2="410" y2="72" class="dfa-edge" marker-end="url(#arr)" />
           <text x="388.5" y="62" class="dfa-edge-label">-</text>
 
-          <line id="e_19_21" x1="451" y1="72" x2="497" y2="72" class="dfa-edge" marker-end="url(#arr)" />
+          <line id="e_4_5" x1="451" y1="72" x2="497" y2="72" class="dfa-edge" marker-end="url(#arr)" />
           <text x="474" y="62" class="dfa-edge-label">0..9</text>
 
-          <!-- Self-loop on Q21 (cx=522, cy=72, r=22) -->
-          <path id="e_21_21" d="M 513 51 C 513 15, 551 15, 536 52" class="dfa-edge" marker-end="url(#arr)" />
+          <!-- Self-loop on Q5 (cx=522, cy=72, r=22) -->
+          <path id="e_5_5" d="M 513 51 C 513 15, 551 15, 536 52" class="dfa-edge" marker-end="url(#arr)" />
           <text x="532" y="13" class="dfa-edge-label">0..9</text>
 
-          <!-- Reject / Trap transitions to Q20 (cx=348, cy=205, r=19) -->
-          <line id="e_15_20" x1="111" y1="86" x2="328" y2="193" class="dfa-edge" marker-end="url(#arr)" />
-          <line id="e_16_20" x1="191" y1="88" x2="332" y2="189" class="dfa-edge" marker-end="url(#arr)" />
-          <line id="e_17_20" x1="272" y1="90" x2="338" y2="186" class="dfa-edge" marker-end="url(#arr)" />
-          <line id="e_18_20" x1="348" y1="91" x2="348" y2="183" class="dfa-edge" marker-end="url(#arr)" />
-          <line id="e_19_20" x1="422" y1="89" x2="358" y2="186" class="dfa-edge" marker-end="url(#arr)" />
-          <line id="e_21_20" x1="506" y1="89" x2="365" y2="192" class="dfa-edge" marker-end="url(#arr)" />
+          <!-- Reject / Trap transitions to Q6 (cx=348, cy=205, r=19) -->
+          <line id="e_0_6" x1="111" y1="86" x2="328" y2="193" class="dfa-edge" marker-end="url(#arr)" />
+          <line id="e_1_6" x1="191" y1="88" x2="332" y2="189" class="dfa-edge" marker-end="url(#arr)" />
+          <line id="e_2_6" x1="272" y1="90" x2="338" y2="186" class="dfa-edge" marker-end="url(#arr)" />
+          <line id="e_3_6" x1="348" y1="91" x2="348" y2="183" class="dfa-edge" marker-end="url(#arr)" />
+          <line id="e_4_6" x1="422" y1="89" x2="358" y2="186" class="dfa-edge" marker-end="url(#arr)" />
+          <line id="e_5_6" x1="506" y1="89" x2="365" y2="192" class="dfa-edge" marker-end="url(#arr)" />
           <text x="195" y="152" class="dfa-edge-label">invalid</text>
 
-          <!-- Self-loop on Q20 -->
-          <path id="e_20_20" d="M 364 219 C 384 252, 312 252, 332 219" class="dfa-edge" marker-end="url(#arr)" />
+          <!-- Self-loop on Q6 -->
+          <path id="e_6_6" d="M 364 219 C 384 252, 312 252, 332 219" class="dfa-edge" marker-end="url(#arr)" />
           <text x="348" y="262" class="dfa-edge-label">invalid</text>
 
           <!-- State Nodes -->
-          <g id="state_Q15" class="dfa-state"><circle cx="96" cy="72" r="19" class="dfa-node-outer" /><text x="96" y="72" class="dfa-node-label">Q15</text></g>
-          <g id="state_Q16" class="dfa-state"><circle cx="180" cy="72" r="19" class="dfa-node-outer" /><text x="180" y="72" class="dfa-node-label">Q16</text></g>
-          <g id="state_Q17" class="dfa-state"><circle cx="264" cy="72" r="19" class="dfa-node-outer" /><text x="264" y="72" class="dfa-node-label">Q17</text></g>
-          <g id="state_Q18" class="dfa-state"><circle cx="348" cy="72" r="19" class="dfa-node-outer" /><text x="348" y="72" class="dfa-node-label">Q18</text></g>
-          <g id="state_Q19" class="dfa-state"><circle cx="432" cy="72" r="19" class="dfa-node-outer" /><text x="432" y="72" class="dfa-node-label">Q19</text></g>
-          <g id="state_Q21" class="dfa-state"><circle cx="522" cy="72" r="22" class="dfa-node-outer" /><circle cx="522" cy="72" r="17" class="dfa-node-inner" /><text x="522" y="72" class="dfa-node-label">Q21</text></g>
-          <g id="state_Q20" class="dfa-state"><circle cx="348" cy="205" r="19" class="dfa-node-outer" /><text x="348" y="205" class="dfa-node-label">Q20</text></g>
+          <g id="state_Q0" class="dfa-state"><circle cx="96" cy="72" r="19" class="dfa-node-outer" /><text x="96" y="72" class="dfa-node-label">Q0</text></g>
+          <g id="state_Q1" class="dfa-state"><circle cx="180" cy="72" r="19" class="dfa-node-outer" /><text x="180" y="72" class="dfa-node-label">Q1</text></g>
+          <g id="state_Q2" class="dfa-state"><circle cx="264" cy="72" r="19" class="dfa-node-outer" /><text x="264" y="72" class="dfa-node-label">Q2</text></g>
+          <g id="state_Q3" class="dfa-state"><circle cx="348" cy="72" r="19" class="dfa-node-outer" /><text x="348" y="72" class="dfa-node-label">Q3</text></g>
+          <g id="state_Q4" class="dfa-state"><circle cx="432" cy="72" r="19" class="dfa-node-outer" /><text x="432" y="72" class="dfa-node-label">Q4</text></g>
+          <g id="state_Q5" class="dfa-state"><circle cx="522" cy="72" r="22" class="dfa-node-outer" /><circle cx="522" cy="72" r="17" class="dfa-node-inner" /><text x="522" y="72" class="dfa-node-label">Q5</text></g>
+          <g id="state_Q6" class="dfa-state"><circle cx="348" cy="205" r="19" class="dfa-node-outer" /><text x="348" y="205" class="dfa-node-label">Q6</text></g>
         </svg>
       `;
     }
   },
 
-  expectedAmount: buildAmountSpec("Q22", "Q23", "Q24", "Q25"),
-  amountPaid: buildAmountSpec("Q22", "Q23", "Q24", "Q25"),
+  // Expected amount: Q7 start, Q8 and Q10 accepting (Q9 = after the decimal point)
+  expectedAmount: buildAmountSpec("Q7", "Q8", "Q9", "Q10"),
+  // Amount paid: Q11 start, Q12 and Q14 accepting (Q13 = after the decimal point)
+  amountPaid: buildAmountSpec("Q11", "Q12", "Q13", "Q14"),
 
+  // Recipient name: Q15 start, Q16 accepting, Q17 trap
   recipientName: {
-    start: "Q39",
-    accepting: ["Q40"],
+    start: "Q15",
+    accepting: ["Q16"],
     step(state, ch) {
-      if (state === "Q39") {
+      if (state === "Q15") {
         return /^[A-Za-z]$/.test(ch)
-          ? { next: "Q40", edge: "e_39_40" }
-          : { next: "Q41", edge: "e_39_inv" };
+          ? { next: "Q16", edge: "e_15_16" }
+          : { next: "Q17", edge: "e_15_inv" };
       }
-      if (state === "Q40") {
+      if (state === "Q16") {
         return /^[A-Za-z. ]$/.test(ch)
-          ? { next: "Q40", edge: "e_40_40" }
-          : { next: "Q41", edge: "e_40_inv" };
+          ? { next: "Q16", edge: "e_16_16" }
+          : { next: "Q17", edge: "e_16_inv" };
       }
-      return { next: "Q41", edge: "e_inv_inv" };
+      return { next: "Q17", edge: "e_inv_inv" };
     },
     renderSvg() {
       return `
-        <svg viewBox="0 0 480 235">
+        <svg viewBox="0 0 480 245">
           <defs>
             <marker id="arr-r" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
               <path d="M 0 1 L 10 5 L 0 9 z" fill="currentColor" />
@@ -259,33 +263,35 @@ const DFA_SPECS = {
           <text x="14" y="84" class="dfa-edge-label">START</text>
           <line id="e_start" x1="54" y1="80" x2="82" y2="80" class="dfa-edge" marker-end="url(#arr-r)" />
 
-          <line id="e_39_40" x1="123" y1="80" x2="263" y2="80" class="dfa-edge" marker-end="url(#arr-r)" />
+          <line id="e_15_16" x1="123" y1="80" x2="263" y2="80" class="dfa-edge" marker-end="url(#arr-r)" />
           <text x="193" y="68" class="dfa-edge-label">a..z, A..Z</text>
 
-          <path id="e_40_40" d="M 278 57 C 278 14, 326 14, 307 57" class="dfa-edge" marker-end="url(#arr-r)" />
+          <path id="e_16_16" d="M 278 57 C 278 14, 326 14, 307 57" class="dfa-edge" marker-end="url(#arr-r)" />
           <text x="302" y="11" class="dfa-edge-label">a..z, A..Z, ., &lt;space&gt;</text>
 
-          <!-- Transitions into Q41 -->
-          <line id="e_39_inv" x1="118" y1="97" x2="188" y2="165" class="dfa-edge" marker-end="url(#arr-r)" />
-          <line id="e_40_inv" x1="276" y1="99" x2="216" y2="164" class="dfa-edge" marker-end="url(#arr-r)" />
+          <!-- Transitions into Q17 -->
+          <line id="e_15_inv" x1="118" y1="97" x2="188" y2="165" class="dfa-edge" marker-end="url(#arr-r)" />
+          <line id="e_16_inv" x1="276" y1="99" x2="216" y2="164" class="dfa-edge" marker-end="url(#arr-r)" />
           <text x="135" y="142" class="dfa-edge-label">invalid</text>
+          <text x="268" y="148" class="dfa-edge-label">invalid</text>
 
-          <!-- Self-loop on Q41 -->
+          <!-- Self-loop on Q17 -->
           <path id="e_inv_inv" d="M 218 193 C 238 224, 168 224, 188 193" class="dfa-edge" marker-end="url(#arr-r)" />
+          <text x="203" y="234" class="dfa-edge-label">invalid</text>
 
-          <g id="state_Q39" class="dfa-state"><circle cx="103" cy="80" r="20" class="dfa-node-outer" /><text x="103" y="80" class="dfa-node-label">Q39</text></g>
-          <g id="state_Q40" class="dfa-state"><circle cx="290" cy="80" r="24" class="dfa-node-outer" /><circle cx="290" cy="80" r="19" class="dfa-node-inner" /><text x="290" y="80" class="dfa-node-label">Q40</text></g>
-          <g id="state_Q41" class="dfa-state"><circle cx="203" cy="179" r="20" class="dfa-node-outer" /><text x="203" y="179" class="dfa-node-label">Q41</text></g>
+          <g id="state_Q15" class="dfa-state"><circle cx="103" cy="80" r="20" class="dfa-node-outer" /><text x="103" y="80" class="dfa-node-label">Q15</text></g>
+          <g id="state_Q16" class="dfa-state"><circle cx="290" cy="80" r="24" class="dfa-node-outer" /><circle cx="290" cy="80" r="19" class="dfa-node-inner" /><text x="290" y="80" class="dfa-node-label">Q16</text></g>
+          <g id="state_Q17" class="dfa-state"><circle cx="203" cy="179" r="20" class="dfa-node-outer" /><text x="203" y="179" class="dfa-node-label">Q17</text></g>
         </svg>
       `;
     }
   },
 
-  // GCash account number: 09 + 9 digits (11 total). Q42 start, Q53 accepting, Q54 trap
+  // GCash account number: 09 + 9 digits (11 total). Q18 start, Q29 accepting, Q30 trap
   accountNumber: buildChainSpec({
-    states: Array.from({ length: 12 }, (_, i) => `Q${42 + i}`),
-    trap: "Q54",
-    trapEdges: { Q42: "1-9", Q43: "0-8", Q53: "0-9" },
+    states: Array.from({ length: 12 }, (_, i) => `Q${18 + i}`),
+    trap: "Q30",
+    trapEdges: { Q18: "1-9", Q19: "0-8", Q29: "0-9" },
     transitions: [
       { label: "0", test: (ch) => ch === "0" },
       { label: "9", test: (ch) => ch === "9" },
@@ -294,11 +300,11 @@ const DFA_SPECS = {
     loopLabel: "0-9"
   }),
 
-  // GCash reference number: exactly 13 digits. Q55 start, Q68 accepting, Q69 trap
+  // GCash reference number: exactly 13 digits. Q31 start, Q44 accepting, Q45 trap
   referenceNumber: buildChainSpec({
-    states: Array.from({ length: 14 }, (_, i) => `Q${55 + i}`),
-    trap: "Q69",
-    trapEdges: { Q68: "0-9 (extra digit)" },
+    states: Array.from({ length: 14 }, (_, i) => `Q${31 + i}`),
+    trap: "Q45",
+    trapEdges: { Q44: "0-9 (extra digit)" },
     transitions: Array(13).fill({ label: "0-9", test: (ch) => /^\d$/.test(ch) }),
     loopLabel: "0-9 (extra digit)"
   })
