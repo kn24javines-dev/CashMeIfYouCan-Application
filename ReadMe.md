@@ -1,35 +1,119 @@
 # Cash Me If You Can
-Deterministic Finite Automaton (DFA)-Based Application for GCash Payment Verification and Duplicate Reference Detection
 
----
+DFA-assisted GCash payment verification prototype for small merchants.
 
-# Current Status
-Right now, this repository contains only the initial frontend UI layout (`index.html`, `style.css`, and `app.js`) so we have a shared visual starting point and can align on next steps:
-* HOME PAGE with the GCash-blue branded header and some sort of tagline underneath. It will already contain the input fields for Order Number, Expected Amount, Amount Paid, Recipient Name, GCash Account Number, and the 13-digit GCash Reference Number (plus Scan and Clear buttons). It will also have a Toggle Visual button and a reserved placeholder space for the live DFA diagram.
-* DATABASE PAGE contains the table structure for viewing recorded transactions and statuses.
-* ABOUT PAGE has the project summary, quick usage steps, and group members details.
+## What's included
 
-There are no backend logic, database persistence, or live DFA animation yet.
+- `index.html` — responsive Home, Database, and About screens
+- `style.css` — responsive styling for the navigation, validation feedback, DFA states, and database table
+- `app.js` — page navigation, payment submission, field validation display, DFA animation, and Supabase transaction loading
+- `server.js` — Express API and Supabase integration
+- `assets/cmiyc-logo.png` — supplied project logo
+- `assets/background.jpg` — supplied local-market background photo
+- `assets/market-qr.jpg` — supplied QR-payment photo
+- `.env.example` — environment-variable template
 
----
+The redesign keeps the existing API routes and Supabase table contract. It does not insert demo transactions into the database.
 
-# DFA Models Planned (from Proposal)
-We will separate syntax/format validation (DFA) from record matching & duplicate detection (backend + database):
-* Primary Reference Number DFA will strip whitespace via preprocessing, then steps through digits `0–9` to reach the accepting state for a 13-digit numeric reference number, routing extra digits into trap state.
-* Secondary Input DFAs:
-  * Order Number DFA validates the `ORD` prefix followed by digits.
-  * Amount DFA validates whole and decimal numeric amounts.
-  * GCash Account Number DFA validates an 11-digit mobile number format starting with `09`.
-  * Recipient Name DFA validates standard alphabetic characters, periods, and spaces.
+## Run locally in VS Code
 
-# Planned Backend and Database Approach
-* Backend: Python (Flask) to keep setup straightforward in VS Code.
-* Database: SQLite (`sqlite3`) for local, zero-server storage of registered orders, payment claims, duplicate reference checks, and verification/release status.
-* Order-Release Mechanism: Orders remain locked/unreleased if DFA format checks fail, a reference number already exists in the database, or amounts/details do not match.
+Use **Node.js 22 or later** for the supplied dependency versions.
 
-# Planned Live Visualizer Behavior
-* Animate state-by-state transitions in the diagram area as inputs are scanned so users can see the active state, accepted vs. rejected/trap outcomes, and toggle the diagram off when not needed.
+### 1. Open the project
 
-# Local Setup (VS Code)
-1. Clone or download this repository into a local folder and open it in **VS Code** (`File -> Open Folder...`).
-2. Open `index.html` in a browser (or use the **Live Server** extension in VS Code) to preview the current UI.
+Extract the project ZIP and open the `cmiyc-ui-redesign` folder in VS Code.
+
+### 2. Configure Supabase
+
+Create a local `.env` file in the project root. You can copy `.env.example` and replace the placeholder values with your own Supabase project URL and publishable key:
+
+```env
+SUPABASE_URL=your_supabase_project_url
+SUPABASE_PUBLISHABLE_KEY=your_supabase_publishable_key
+FRONTEND_ORIGIN=http://127.0.0.1:5500,http://localhost:5500
+PORT=3001
+```
+
+Do not upload or commit `.env` to GitHub. It is ignored by `.gitignore`.
+
+### 3. Install dependencies
+
+In VS Code, select **Terminal → New Terminal**, then run:
+
+```bash
+npm install
+```
+
+### 4. Start the backend
+
+In the VS Code terminal, run:
+
+```bash
+npm start
+```
+
+Keep this terminal running. The API should be available at `http://localhost:3001`. You can check the backend at `http://localhost:3001/api/health`.
+
+### 5. Open the frontend
+
+Open `index.html`, right-click, and choose **Open with Live Server**. The usual address is `http://127.0.0.1:5500`.
+
+Keep both the backend and Live Server running while testing the form and Database page.
+
+## Push the changes to GitHub using VS Code
+
+1. Open the project folder that is connected to your GitHub repository.
+2. Copy the redesigned `index.html`, `style.css`, `app.js`, `ReadMe.md`, and `assets` folder into that project. Replace the matching old files when prompted.
+3. Keep your existing `.env` file locally. Do not copy it into GitHub.
+4. In VS Code, open **Source Control** from the left sidebar.
+5. Review the changed files. Make sure `.env` is not listed.
+6. Stage the updated files, enter a commit message such as `Redesign Cash Me If You Can UI`, and select **Commit**.
+7. Select **Sync Changes** or **Push** to send the commit to GitHub.
+
+### If the project has not been connected to GitHub yet
+
+Open the VS Code terminal in the project folder and check the repository:
+
+```bash
+git status
+git remote -v
+```
+
+If no remote is listed, connect your own repository:
+
+```bash
+git remote add origin https://github.com/YOUR-USERNAME/YOUR-REPOSITORY.git
+```
+
+Then stage and push the changes:
+
+```bash
+git add index.html style.css app.js ReadMe.md assets .gitignore .env.example
+git commit -m "Redesign Cash Me If You Can UI"
+git branch -M main
+git push -u origin main
+```
+
+Replace the sample GitHub URL with your actual repository URL. If your default branch is not `main`, use the branch name configured in your repository.
+
+### Confirm that `.env` is ignored
+
+Run:
+
+```bash
+git check-ignore -v .env
+```
+
+If `.env` was already tracked in Git before, `.gitignore` alone will not untrack it. Remove it from Git tracking without deleting your local file:
+
+```bash
+git rm --cached .env
+git commit -m "Stop tracking local environment file"
+```
+
+## Notes
+
+- The frontend currently uses `http://localhost:3001` for its API. For a hosted deployment, set `window.CMIYC_API_BASE` to your deployed backend URL before `app.js` loads.
+- The database summary and transaction table are populated from the live `/api/transactions` response.
+- A `Mismatch` claim is recorded but must not be treated as approved.
+- The project uses the Tailwind Play CDN for the UI utilities and Google Fonts / Material Symbols for typography and icons.
