@@ -1,177 +1,531 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cash Me If You Can</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap"
-    rel="stylesheet"
-  />
-  <link rel="stylesheet" href="style.css" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0059B9">
+  <meta name="description" content="DFA-assisted GCash payment verification for small merchants.">
+  <title>Cash Me If You Can | GCash Payment Verification</title>
+
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            "gcash-blue": "#007DFE",
+            "success": "#0D7A3F",
+            "success-container": "#D8F5E5",
+            "on-success-container": "#064E27",
+            "light-primary": "#0059B9",
+            "light-primary-container": "#0071E7",
+            "light-on-primary": "#FFFFFF",
+            "light-on-secondary-container": "#001A40",
+            "light-secondary-container": "#D7E2FF",
+            "light-surface": "#F9F9FF",
+            "light-surface-container-lowest": "#FFFFFF",
+            "light-surface-container-low": "#F1F3FE",
+            "light-surface-container": "#EBEDF8",
+            "light-surface-container-high": "#E6E8F3",
+            "light-on-surface": "#181C23",
+            "light-on-surface-variant": "#414754",
+            "light-outline-variant": "#C1C6D7",
+            "light-error": "#BA1A1A",
+            "light-error-container": "#FFDAD6",
+            "light-on-error-container": "#93000A",
+            "light-warning-container": "#FFF1D6",
+            "light-on-warning-container": "#744600"
+          },
+          fontFamily: {
+            display: ['"Red Hat Display"', "sans-serif"],
+            headline: ['"Red Hat Display"', "sans-serif"],
+            title: ['"Commissioner"', "sans-serif"],
+            body: ['"Commissioner"', "sans-serif"],
+            label: ['"Commissioner"', "sans-serif"],
+            mono: ['"Source Code Pro"', "monospace"]
+          },
+          fontSize: {
+            "display-lg": ["36px", { lineHeight: "44px", letterSpacing: "-0.5px", fontWeight: "800" }],
+            "display-lg-mobile": ["28px", { lineHeight: "34px", letterSpacing: "-0.25px", fontWeight: "800" }],
+            "headline-lg": ["24px", { lineHeight: "32px", letterSpacing: "-0.25px", fontWeight: "700" }],
+            "headline-md": ["18px", { lineHeight: "24px", fontWeight: "700" }],
+            "title-md": ["16px", { lineHeight: "22px", fontWeight: "600" }],
+            "body-md": ["14px", { lineHeight: "21px", fontWeight: "400" }],
+            "label-lg": ["14px", { lineHeight: "20px", letterSpacing: "0.1px", fontWeight: "600" }],
+            "label-sm": ["12px", { lineHeight: "16px", letterSpacing: "0.2px", fontWeight: "600" }],
+            "mono-md": ["13px", { lineHeight: "18px", fontWeight: "600" }]
+          },
+          spacing: {
+            "gutter-xs": "4px",
+            "gutter-sm": "8px",
+            "gutter-md": "16px",
+            "gutter-lg": "24px",
+            "gutter-xl": "32px",
+            "section": "40px",
+            "page-margin": "24px"
+          },
+          borderRadius: {
+            "sm": "4px",
+            "DEFAULT": "6px",
+            "md": "8px",
+            "lg": "12px",
+            "xl": "18px"
+          },
+          transitionDuration: {
+            "state-change": "120ms",
+            "dfa-step": "200ms",
+            "surface-enter": "240ms"
+          }
+        }
+      }
+    };
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600;700&family=Red+Hat+Display:wght@700;800&family=Source+Code+Pro:wght@500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
 </head>
-<body>
-  <!-- Top Navigation Bar -->
-  <header class="topbar">
-    <div class="nav-container">
-      <div class="nav-brand">Cash Me If You Can</div>
 
-      <nav class="nav-links">
-        <button class="nav-btn active" data-page="home">Home</button>
-        <button class="nav-btn" data-page="database">Database</button>
-        <button class="nav-btn" data-page="about">About</button>
+<body class="relative min-h-screen flex flex-col bg-light-surface text-light-on-surface font-body antialiased">
+  <!-- Soft, low-opacity local-market photo texture -->
+  <div class="fixed inset-0 z-0 pointer-events-none select-none overflow-hidden" aria-hidden="true">
+    <img src="assets/background.jpg" alt="" class="w-full h-full object-cover object-center opacity-[0.055]">
+  </div>
+
+  <!-- Shared application header -->
+  <header class="sticky top-0 z-30 border-b border-white/15 bg-gradient-to-r from-light-on-secondary-container via-light-primary to-light-primary-container text-light-on-primary shadow-md">
+    <div class="mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-4 px-4 md:px-page-margin">
+      <a href="#home" class="flex min-w-0 items-center gap-3 rounded-md px-1 py-1" aria-label="Cash Me If You Can home">
+        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white p-1.5 shadow-sm ring-1 ring-white/60">
+          <img src="assets/cmiyc-logo.png" alt="Cash Me If You Can logo" class="h-full w-full object-contain">
+        </span>
+        <span class="truncate font-headline text-title-md font-bold tracking-tight">Cash Me If You Can</span>
+      </a>
+
+      <nav class="flex shrink-0 items-center gap-1 sm:gap-2" aria-label="Primary navigation">
+        <button class="nav-btn active" type="button" data-page="home" aria-current="page">Home</button>
+        <button class="nav-btn" type="button" data-page="database">Database</button>
+        <button class="nav-btn" type="button" data-page="about">About</button>
       </nav>
-
-      <!-- Invisible spacer to keep nav links centered -->
-      <div class="nav-spacer" aria-hidden="true"></div>
     </div>
   </header>
 
   <!-- HOME PAGE -->
-  <main id="home" class="page active">
-    <section class="brand-banner">
-      <h1 class="brand-title">CASH ME IF YOU CAN</h1>
-      <p class="tagline">Keep every payment claim clean and accounted for.</p>
+  <main id="home" class="page active relative z-10 flex-1">
+    <section class="relative isolate overflow-hidden bg-gradient-to-br from-light-on-secondary-container via-light-primary to-gcash-blue pb-16 pt-8 text-white">
+      <img src="assets/background.jpg" alt="" aria-hidden="true" class="absolute inset-0 -z-10 h-full w-full object-cover object-center opacity-25 mix-blend-luminosity">
+      <div class="absolute inset-0 -z-10 bg-gradient-to-r from-[#001A40]/90 via-[#0059B9]/80 to-[#007DFE]/65"></div>
+      <div class="mx-auto flex max-w-7xl flex-col gap-3 px-4 md:px-page-margin">
+        <span class="inline-flex w-fit items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1 font-label text-label-sm backdrop-blur-sm">
+          <span class="material-symbols-outlined text-base" aria-hidden="true">verified_user</span>
+          SMALL MERCHANT PAYMENT CHECK
+        </span>
+        <h1 class="font-headline text-display-lg-mobile uppercase tracking-tight md:text-display-lg">Cash Me If You Can</h1>
+        <p class="max-w-2xl text-sm leading-6 text-white/90 md:text-base">
+          Keep every payment claim clean and accounted for with DFA-assisted GCash verification.
+        </p>
+      </div>
     </section>
 
-    <div class="workspace">
-      <!-- Left Side: Input Fields -->
-      <section class="card input-panel">
-        <h2>PAYMENT DETAILS</h2>
-        <form id="claim-form" novalidate>
-          <div class="field" data-field="orderNumber">
-            <label for="order-no">Order Number</label>
-            <input type="text" id="order-no" placeholder="e.g., ORD-001" />
-            <small class="field-error" aria-live="polite"></small>
+    <div class="relative mx-auto -mt-8 w-full max-w-7xl px-4 pb-10 md:px-page-margin">
+      <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+        <!-- Payment form -->
+        <section class="lg:col-span-5" aria-labelledby="payment-details-title">
+          <article class="flex flex-col gap-5 rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-5 shadow-lg md:p-6">
+            <header class="flex items-center gap-3 border-b border-light-outline-variant pb-4">
+              <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-light-secondary-container text-light-primary">
+                <span class="material-symbols-outlined text-2xl" aria-hidden="true">receipt_long</span>
+              </span>
+              <div>
+                <h2 id="payment-details-title" class="font-headline text-headline-md uppercase tracking-tight text-light-primary">Payment Details</h2>
+                <p class="mt-0.5 text-xs text-light-on-surface-variant">GCash claim verification form</p>
+              </div>
+            </header>
+
+            <form id="claim-form" class="flex flex-col gap-4" novalidate>
+              <div class="field flex flex-col gap-1.5" data-field="orderNumber">
+                <label for="order-no" class="font-label text-label-lg text-light-on-surface">Order Number</label>
+                <input id="order-no" type="text" maxlength="30" placeholder="e.g., ORD-001" autocomplete="off"
+                  class="w-full rounded-md border border-light-outline-variant bg-white px-3.5 py-3 font-mono text-mono-md text-light-on-surface placeholder:text-light-on-surface-variant/70 focus:border-light-primary focus:ring-2 focus:ring-light-secondary-container">
+                <small class="field-error" aria-live="polite"></small>
+              </div>
+
+              <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div class="field flex flex-col gap-1.5" data-field="expectedAmount">
+                  <label for="expected-amount" class="font-label text-label-lg text-light-on-surface">Expected Amount (PHP)</label>
+                  <input id="expected-amount" type="text" inputmode="decimal" placeholder="e.g., 250.00" autocomplete="off"
+                    class="w-full rounded-md border border-light-outline-variant bg-white px-3.5 py-3 font-mono text-mono-md text-light-on-surface placeholder:text-light-on-surface-variant/70 focus:border-light-primary focus:ring-2 focus:ring-light-secondary-container">
+                  <small class="field-error" aria-live="polite"></small>
+                </div>
+
+                <div class="field flex flex-col gap-1.5" data-field="amountPaid">
+                  <label for="amount-paid" class="font-label text-label-lg text-light-on-surface">Amount Paid (PHP)</label>
+                  <input id="amount-paid" type="text" inputmode="decimal" placeholder="e.g., 250.00" autocomplete="off"
+                    class="w-full rounded-md border border-light-outline-variant bg-white px-3.5 py-3 font-mono text-mono-md text-light-on-surface placeholder:text-light-on-surface-variant/70 focus:border-light-primary focus:ring-2 focus:ring-light-secondary-container">
+                  <small class="field-error" aria-live="polite"></small>
+                </div>
+              </div>
+
+              <div class="field flex flex-col gap-1.5" data-field="recipientName">
+                <label for="recipient-name" class="font-label text-label-lg text-light-on-surface">Recipient Name</label>
+                <input id="recipient-name" type="text" maxlength="100" placeholder="e.g., Juan Dela Cruz" autocomplete="off"
+                  class="w-full rounded-md border border-light-outline-variant bg-white px-3.5 py-3 text-sm text-light-on-surface placeholder:text-light-on-surface-variant/70 focus:border-light-primary focus:ring-2 focus:ring-light-secondary-container">
+                <small class="field-error" aria-live="polite"></small>
+              </div>
+
+              <div class="field flex flex-col gap-1.5" data-field="accountNumber">
+                <label for="account-no" class="font-label text-label-lg text-light-on-surface">GCash Account Number</label>
+                <input id="account-no" type="tel" inputmode="numeric" maxlength="11" placeholder="09XXXXXXXXX" autocomplete="off"
+                  class="w-full rounded-md border border-light-outline-variant bg-white px-3.5 py-3 font-mono text-mono-md text-light-on-surface placeholder:text-light-on-surface-variant/70 focus:border-light-primary focus:ring-2 focus:ring-light-secondary-container">
+                <small class="field-error" aria-live="polite"></small>
+              </div>
+
+              <div class="field flex flex-col gap-1.5" data-field="referenceNumber">
+                <label for="ref-no" class="font-label text-label-lg text-light-on-surface">GCash Reference Number</label>
+                <input id="ref-no" type="text" inputmode="numeric" maxlength="30" placeholder="e.g., 1234 567 890123" autocomplete="off"
+                  class="w-full rounded-md border border-light-outline-variant bg-white px-3.5 py-3 font-mono text-mono-md text-light-on-surface placeholder:text-light-on-surface-variant/70 focus:border-light-primary focus:ring-2 focus:ring-light-secondary-container">
+                <small class="field-error" aria-live="polite"></small>
+              </div>
+
+              <div id="verification-result" class="result-banner" role="status" aria-live="polite" hidden>
+                <div class="flex items-start gap-2.5">
+                  <span id="verification-result-icon" class="material-symbols-outlined mt-0.5" aria-hidden="true">info</span>
+                  <div>
+                    <p id="verification-result-title" class="font-label text-label-lg"></p>
+                    <p id="verification-result-message" class="mt-0.5 text-sm leading-5"></p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap gap-2 pt-1">
+                <button type="submit" class="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-md bg-gradient-to-r from-light-primary to-light-primary-container px-5 py-3 font-label text-label-lg uppercase text-white shadow-sm transition hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-60">
+                  <span class="material-symbols-outlined text-lg" aria-hidden="true">shield</span>
+                  Verify Payment
+                </button>
+                <button type="reset" class="inline-flex min-h-12 items-center justify-center rounded-md border border-light-outline-variant bg-white px-5 py-3 font-label text-label-lg uppercase text-light-on-surface transition hover:bg-light-surface-container">
+                  Clear
+                </button>
+              </div>
+            </form>
+
+            <p class="border-t border-light-outline-variant pt-3 text-xs leading-5 text-light-on-surface-variant">
+              <strong class="font-semibold">Prototype notice:</strong> This tool checks submitted claim details. It does not move money or confirm a payment inside GCash.
+            </p>
+          </article>
+        </section>
+
+        <!-- DFA workspace -->
+        <section class="lg:col-span-7" aria-labelledby="dfa-section-title">
+          <article class="flex flex-col gap-5 rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-5 shadow-lg md:p-6">
+            <header class="flex flex-wrap items-center justify-between gap-3 border-b border-light-outline-variant pb-4">
+              <div class="flex items-center gap-3">
+                <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-light-secondary-container text-light-primary">
+                  <span class="material-symbols-outlined text-2xl" aria-hidden="true">account_tree</span>
+                </span>
+                <div>
+                  <h2 id="dfa-section-title" class="font-headline text-headline-md uppercase tracking-tight text-light-primary">DFA State-Transition Diagrams</h2>
+                  <p class="mt-0.5 text-xs text-light-on-surface-variant">Interactive automaton trace for payment claim validation</p>
+                </div>
+              </div>
+              <button id="toggle-diagram-btn" type="button" aria-pressed="true"
+                class="inline-flex items-center gap-2 rounded-md border border-light-outline-variant bg-white px-3.5 py-2 font-label text-label-sm text-light-on-surface transition hover:bg-light-surface-container">
+                <span class="material-symbols-outlined text-lg text-light-primary" aria-hidden="true">visibility</span>
+                <span id="toggle-diagram-label">Toggle Visual: ON</span>
+              </button>
+            </header>
+
+            <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <label for="dfa-field-select" class="font-label text-label-lg text-light-primary">Watch DFA for:</label>
+              <select id="dfa-field-select" class="w-full rounded-md border border-light-outline-variant bg-light-surface-container-low px-3.5 py-2 font-label text-sm text-light-on-surface focus:border-light-primary focus:ring-2 focus:ring-light-secondary-container sm:max-w-xs">
+                <option value="orderNumber">Order Number</option>
+                <option value="expectedAmount">Expected Amount (PHP)</option>
+                <option value="amountPaid">Amount Paid (PHP)</option>
+                <option value="recipientName">Recipient Name</option>
+                <option value="accountNumber">GCash Account Number</option>
+                <option value="referenceNumber">GCash Reference Number</option>
+              </select>
+            </div>
+
+            <div id="diagram-space" class="flex flex-col gap-4 rounded-lg border border-light-outline-variant bg-light-surface-container-low p-4">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-semibold uppercase tracking-wide text-light-on-surface-variant">Input tape</span>
+                  <code id="dfa-input-tape" class="max-w-full break-all rounded border border-light-outline-variant bg-white px-2.5 py-1 font-mono text-xs text-light-on-surface">(empty)</code>
+                </div>
+                <div class="flex flex-wrap items-center gap-3 text-xs text-light-on-surface-variant">
+                  <span class="inline-flex items-center gap-1.5"><i class="legend-dot active-dot"></i>Active</span>
+                  <span class="inline-flex items-center gap-1.5"><i class="legend-dot accepted-dot"></i>Accept</span>
+                  <span class="inline-flex items-center gap-1.5"><i class="legend-dot rejected-dot"></i>Invalid</span>
+                </div>
+              </div>
+
+              <div class="overflow-x-auto rounded-md border border-light-outline-variant bg-white p-3">
+                <div id="dfa-canvas" class="dfa-canvas" aria-live="polite"></div>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-3 border-t border-light-outline-variant pt-3">
+                <p id="dfa-trace" class="min-w-0 flex-1 text-sm leading-5 text-light-on-surface-variant">Ready. Submit the form to step through the selected DFA.</p>
+                <span id="dfa-verdict" class="dfa-verdict idle">Idle</span>
+              </div>
+            </div>
+
+            <div id="dfa-table-stage" class="overflow-x-auto rounded-lg border border-light-outline-variant bg-light-surface-container-low p-4" hidden>
+              <div class="mb-3">
+                <h3 class="font-headline text-base font-bold text-light-primary">Validation Rules at a Glance</h3>
+                <p class="mt-1 text-xs text-light-on-surface-variant">The visual automaton is hidden. These are the accepted input patterns.</p>
+              </div>
+              <table class="w-full min-w-[520px] border-collapse text-left">
+                <thead>
+                  <tr class="border-b border-light-outline-variant text-light-on-surface-variant">
+                    <th class="py-2 pr-4 text-xs font-semibold">Field</th>
+                    <th class="py-2 text-xs font-semibold">Accepted format</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-light-outline-variant text-sm text-light-on-surface">
+                  <tr><td class="py-2 pr-4 font-semibold">Order number</td><td class="py-2">ORD- followed by one or more digits</td></tr>
+                  <tr><td class="py-2 pr-4 font-semibold">Expected amount</td><td class="py-2">Positive number, up to two decimal places</td></tr>
+                  <tr><td class="py-2 pr-4 font-semibold">Amount paid</td><td class="py-2">Positive number, up to two decimal places</td></tr>
+                  <tr><td class="py-2 pr-4 font-semibold">Recipient name</td><td class="py-2">Letters, spaces, and periods</td></tr>
+                  <tr><td class="py-2 pr-4 font-semibold">GCash account</td><td class="py-2">11 digits beginning with 09</td></tr>
+                  <tr><td class="py-2 pr-4 font-semibold">Reference number</td><td class="py-2">Exactly 13 digits</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <p class="text-xs leading-5 text-light-on-surface-variant">
+              Choose a field to inspect its DFA. After submission, the selected automaton animates through the entered characters.
+            </p>
+          </article>
+        </section>
+      </div>
+
+      <!-- Key checks -->
+      <section class="mt-6 grid grid-cols-1 gap-3 md:grid-cols-3" aria-label="Verification checks">
+        <article class="flex items-center gap-3 rounded-lg border border-light-outline-variant bg-white/95 p-4 shadow-sm">
+          <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-light-secondary-container text-light-primary">
+            <span class="material-symbols-outlined" aria-hidden="true">tag</span>
+          </span>
+          <div>
+            <h3 class="font-label text-sm font-bold text-light-on-surface">Order Number Format</h3>
+            <p class="mt-0.5 text-xs text-light-on-surface-variant">ORD- prefix followed by digits</p>
           </div>
-
-          <div class="field" data-field="expectedAmount">
-            <label for="expected-amount">Expected Amount (PHP)</label>
-            <input type="text" id="expected-amount" placeholder="e.g., 250.00" />
-            <small class="field-error" aria-live="polite"></small>
+        </article>
+        <article class="flex items-center gap-3 rounded-lg border border-light-outline-variant bg-white/95 p-4 shadow-sm">
+          <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-light-secondary-container text-light-primary">
+            <span class="material-symbols-outlined" aria-hidden="true">smartphone</span>
+          </span>
+          <div>
+            <h3 class="font-label text-sm font-bold text-light-on-surface">GCash Account Check</h3>
+            <p class="mt-0.5 text-xs text-light-on-surface-variant">11-digit mobile number starting with 09</p>
           </div>
-
-          <div class="field" data-field="amountPaid">
-            <label for="amount-paid">Amount Paid (PHP)</label>
-            <input type="text" id="amount-paid" placeholder="e.g., 250.00" />
-            <small class="field-error" aria-live="polite"></small>
+        </article>
+        <article class="flex items-center gap-3 rounded-lg border border-light-outline-variant bg-white/95 p-4 shadow-sm">
+          <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-light-secondary-container text-light-primary">
+            <span class="material-symbols-outlined" aria-hidden="true">fact_check</span>
+          </span>
+          <div>
+            <h3 class="font-label text-sm font-bold text-light-on-surface">Reference &amp; Amount Match</h3>
+            <p class="mt-0.5 text-xs text-light-on-surface-variant">13-digit reference and exact PHP match</p>
           </div>
-
-          <div class="field" data-field="recipientName">
-            <label for="recipient-name">Recipient Name</label>
-            <input type="text" id="recipient-name" placeholder="e.g., Juan Dela Cruz" />
-            <small class="field-error" aria-live="polite"></small>
-          </div>
-
-          <div class="field" data-field="accountNumber">
-            <label for="account-no">GCash Account Number</label>
-            <input type="text" id="account-no" placeholder="09XXXXXXXXX" />
-            <small class="field-error" aria-live="polite"></small>
-          </div>
-
-          <div class="field" data-field="referenceNumber">
-            <label for="ref-no">GCash Reference Number</label>
-            <input type="text" id="ref-no" placeholder="e.g., 1234 567 890123" />
-            <small class="field-error" aria-live="polite"></small>
-          </div>
-
-          <div class="actions">
-            <button type="submit" class="btn-primary">VERIFY PAYMENT</button>
-            <button type="reset" class="btn-secondary">CLEAR</button>
-          </div>
-        </form>
-      </section>
-
-      <!-- Right Side: Toggle + Blank Diagram Space -->
-      <section class="card diagram-panel">
-        <div class="diagram-header">
-          <h2>DFA STATE-TRANSITION DIAGRAMS</h2>
-          <button id="toggle-diagram-btn" class="btn-toggle" type="button">
-            Toggle Visual: ON
-          </button>
-        </div>
-
-        <div id="diagram-space" class="diagram-blank dfa-viewer">
-          <div class="dfa-controls">
-            <label for="dfa-field-select" class="dfa-select-label">Watch DFA for:</label>
-            <select id="dfa-field-select" class="dfa-select">
-              <option value="orderNumber">Order Number</option>
-              <option value="expectedAmount">Expected Amount (PHP)</option>
-              <option value="amountPaid">Amount Paid (PHP)</option>
-              <option value="recipientName">Recipient Name</option>
-              <option value="accountNumber">GCash Account Number</option>
-              <option value="referenceNumber">GCash Reference Number</option>
-            </select>
-          </div>
-
-          <div id="dfa-canvas" class="dfa-canvas" aria-live="polite"></div>
-
-          <div class="dfa-readout">
-            <div id="dfa-trace" class="dfa-trace">Click VERIFY PAYMENT to animate DFA states.</div>
-            <div id="dfa-verdict" class="dfa-verdict idle">Idle</div>
-          </div>
-        </div>
+        </article>
       </section>
     </div>
   </main>
 
   <!-- DATABASE PAGE -->
-  <main id="database" class="page">
-    <section class="card">
-      <h2>Recorded Transactions</h2>
-      <p class="muted">Live payment verification logs from Supabase.</p>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Order #</th>
-              <th>Reference #</th>
-              <th>Recipient</th>
-              <th>Expected</th>
-              <th>Paid</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td colspan="6" class="muted">Loading transactions...</td>
-            </tr>
-          </tbody>
-        </table>
+  <main id="database" class="page relative z-10 flex-1">
+    <section class="relative isolate overflow-hidden bg-gradient-to-br from-light-on-secondary-container via-light-primary to-gcash-blue pb-16 pt-8 text-white">
+      <img src="assets/background.jpg" alt="" aria-hidden="true" class="absolute inset-0 -z-10 h-full w-full object-cover object-center opacity-25 mix-blend-luminosity">
+      <div class="absolute inset-0 -z-10 bg-gradient-to-r from-[#001A40]/90 via-[#0059B9]/80 to-[#007DFE]/65"></div>
+      <div class="mx-auto flex max-w-7xl flex-col gap-4 px-4 md:flex-row md:items-end md:justify-between md:px-page-margin">
+        <div>
+          <span class="inline-flex w-fit items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1 font-label text-label-sm backdrop-blur-sm">
+            <span class="material-symbols-outlined text-base" aria-hidden="true">database</span>
+            SUPABASE RECORDS
+          </span>
+          <h1 class="mt-2 font-headline text-display-lg-mobile uppercase tracking-tight md:text-display-lg">Recorded Transactions</h1>
+          <p class="mt-1 text-sm text-white/90">Live payment verification logs from your database.</p>
+        </div>
+        <div class="connection-status flex w-fit items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 py-2 text-xs font-semibold backdrop-blur-sm" aria-live="polite">
+          <span id="connection-dot" class="connection-dot checking"></span>
+          <span id="connection-label">Checking connection</span>
+        </div>
       </div>
     </section>
+
+    <div class="relative mx-auto -mt-8 w-full max-w-7xl px-4 pb-10 md:px-page-margin">
+      <section class="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-3" aria-label="Transaction summary">
+        <article class="flex items-center gap-3 rounded-lg border border-light-outline-variant bg-white p-4 shadow-md">
+          <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-light-secondary-container text-light-primary">
+            <span class="material-symbols-outlined text-2xl" aria-hidden="true">receipt_long</span>
+          </span>
+          <div><p class="text-xs font-semibold text-light-on-surface-variant">Total Claims Logged</p><strong id="total-claims" class="mt-0.5 block font-headline text-2xl text-light-on-surface">0</strong></div>
+        </article>
+        <article class="flex items-center gap-3 rounded-lg border border-light-outline-variant bg-white p-4 shadow-md">
+          <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-success-container text-success">
+            <span class="material-symbols-outlined text-2xl" aria-hidden="true">verified</span>
+          </span>
+          <div><p class="text-xs font-semibold text-light-on-surface-variant">Verified Payments</p><strong id="verified-count" class="mt-0.5 block font-headline text-2xl text-success">0</strong></div>
+        </article>
+        <article class="flex items-center gap-3 rounded-lg border border-light-outline-variant bg-white p-4 shadow-md">
+          <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-light-error-container text-light-error">
+            <span class="material-symbols-outlined text-2xl" aria-hidden="true">warning</span>
+          </span>
+          <div><p class="text-xs font-semibold text-light-on-surface-variant">Flagged Mismatches</p><strong id="mismatch-count" class="mt-0.5 block font-headline text-2xl text-light-error">0</strong></div>
+        </article>
+      </section>
+
+      <section class="flex flex-col gap-4 rounded-xl border border-light-outline-variant bg-white p-5 shadow-lg md:p-6">
+        <header class="flex flex-col gap-3 border-b border-light-outline-variant pb-4 md:flex-row md:items-center md:justify-between">
+          <div class="flex items-center gap-3">
+            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-light-secondary-container text-light-primary">
+              <span class="material-symbols-outlined text-2xl" aria-hidden="true">table_view</span>
+            </span>
+            <div>
+              <h2 class="font-headline text-headline-md text-light-primary">Transaction Records</h2>
+              <p class="mt-0.5 text-xs text-light-on-surface-variant">Records are loaded from Supabase. No sample transactions are inserted.</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-1 rounded-lg bg-light-surface-container p-1" role="group" aria-label="Filter transactions">
+            <button class="filter-btn active" type="button" data-status-filter="all" aria-pressed="true">All</button>
+            <button class="filter-btn" type="button" data-status-filter="verified" aria-pressed="false">Verified</button>
+            <button class="filter-btn" type="button" data-status-filter="mismatch" aria-pressed="false">Mismatch</button>
+          </div>
+        </header>
+
+        <div id="database-alert" class="connection-alert hidden" role="status">
+          <div class="flex items-start gap-2.5">
+            <span class="material-symbols-outlined mt-0.5 text-xl" aria-hidden="true">cloud_off</span>
+            <p id="database-alert-text" class="min-w-0 flex-1 text-sm leading-5">Backend connection unavailable.</p>
+          </div>
+          <button id="retry-database-btn" class="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-light-error/30 bg-white px-3 py-2 text-xs font-semibold text-light-on-error-container transition hover:bg-light-error-container" type="button">
+            <span class="material-symbols-outlined text-base" aria-hidden="true">refresh</span>
+            Retry Connection
+          </button>
+        </div>
+
+        <div class="overflow-x-auto rounded-lg border border-light-outline-variant">
+          <table class="db-table w-full min-w-[760px] border-collapse text-left">
+            <thead>
+              <tr class="bg-light-surface-container-low text-light-primary">
+                <th>Order #</th>
+                <th>Reference #</th>
+                <th>Recipient</th>
+                <th>Expected</th>
+                <th>Paid</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td colspan="6" class="table-message">Loading transactions...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
   </main>
 
   <!-- ABOUT PAGE -->
-  <main id="about" class="page">
-    <section class="card">
-      <h2>About the Project</h2>
-      <p>
-        <strong>Cash Me If You Can</strong> is a DFA-assisted payment verification prototype
-        for small merchants accepting GCash payments. It checks reference number format
-        and helps spot duplicate or mismatched entries before releasing orders.
-      </p>
-
-      <h3>How to Use</h3>
-      <ol class="tutorial-list">
-        <li>Go to the <strong>Home</strong> tab and fill in the order and GCash payment details.</li>
-        <li>Toggle the <strong>DFA State Diagram</strong> space on or off on the right as needed.</li>
-        <li>Click <strong>VERIFY PAYMENT</strong> to check the entry and record the claim.</li>
-        <li>Open the <strong>Database</strong> tab to view recorded transactions.</li>
-      </ol>
-
-      <h3>Group Members</h3>
-      <p class="muted">BSCS 3-4, Group 9</p>
-      <p>Person A</p>
-      <p>Person B</p>
-      <p>Person C</p>
-      <p>Person D</p>
+  <main id="about" class="page relative z-10 flex-1">
+    <section class="relative isolate overflow-hidden bg-gradient-to-br from-light-on-secondary-container via-light-primary to-gcash-blue pb-16 pt-8 text-white">
+      <img src="assets/background.jpg" alt="" aria-hidden="true" class="absolute inset-0 -z-10 h-full w-full object-cover object-center opacity-25 mix-blend-luminosity">
+      <div class="absolute inset-0 -z-10 bg-gradient-to-r from-[#001A40]/90 via-[#0059B9]/80 to-[#007DFE]/65"></div>
+      <div class="mx-auto max-w-7xl px-4 md:px-page-margin">
+        <span class="inline-flex w-fit items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1 font-label text-label-sm backdrop-blur-sm">
+          <span class="material-symbols-outlined text-base" aria-hidden="true">info</span>
+          PROJECT OVERVIEW
+        </span>
+        <h1 class="mt-2 font-headline text-display-lg-mobile uppercase tracking-tight md:text-display-lg">About the Project</h1>
+        <p class="mt-1 max-w-2xl text-sm text-white/90">DFA-assisted GCash payment verification for small merchants.</p>
+      </div>
     </section>
+
+    <div class="relative mx-auto -mt-8 w-full max-w-7xl px-4 pb-10 md:px-page-margin">
+      <div class="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
+        <section class="flex flex-col gap-5 lg:col-span-7">
+          <article class="rounded-xl border border-light-outline-variant bg-white p-5 shadow-lg md:p-6">
+            <header class="mb-4 border-b border-light-outline-variant pb-3">
+              <h2 class="font-headline text-headline-md text-light-primary">About Cash Me If You Can</h2>
+            </header>
+            <p class="text-sm leading-7 text-light-on-surface">
+              <strong>Cash Me If You Can</strong> is a DFA-assisted payment verification prototype for small merchants accepting GCash payments. It checks payment claim details, validates selected input formats, and helps identify duplicate reference numbers or mismatched amounts before an order is approved.
+            </p>
+            <div class="my-5 border-t border-light-outline-variant"></div>
+            <h3 class="mb-3 font-headline text-lg font-bold text-light-primary">How to Use</h3>
+            <ol class="flex flex-col gap-2.5">
+              <li class="flex items-start gap-3 rounded-md bg-light-surface-container-low p-3 text-sm leading-6">
+                <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-light-primary text-xs font-bold text-white">1</span>
+                <span>Open the <strong>Home</strong> tab and enter the order and GCash payment details.</span>
+              </li>
+              <li class="flex items-start gap-3 rounded-md bg-light-surface-container-low p-3 text-sm leading-6">
+                <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-light-primary text-xs font-bold text-white">2</span>
+                <span>Select a field in the <strong>DFA State-Transition Diagrams</strong> panel to inspect its validation process.</span>
+              </li>
+              <li class="flex items-start gap-3 rounded-md bg-light-surface-container-low p-3 text-sm leading-6">
+                <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-light-primary text-xs font-bold text-white">3</span>
+                <span>Click <strong>Verify Payment</strong> to validate the claim and record the result.</span>
+              </li>
+              <li class="flex items-start gap-3 rounded-md bg-light-surface-container-low p-3 text-sm leading-6">
+                <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-light-primary text-xs font-bold text-white">4</span>
+                <span>Open the <strong>Database</strong> tab to view recorded transactions from Supabase.</span>
+              </li>
+            </ol>
+          </article>
+
+          <section class="grid grid-cols-1 gap-3 sm:grid-cols-3" aria-label="Project workflow">
+            <article class="rounded-lg border border-light-outline-variant bg-white p-4 shadow-sm">
+              <span class="material-symbols-outlined text-2xl text-light-primary" aria-hidden="true">edit_note</span>
+              <h3 class="mt-2 text-sm font-bold text-light-on-surface">1. Claim Input</h3>
+              <p class="mt-1 text-xs leading-5 text-light-on-surface-variant">Capture order, amount, and GCash details.</p>
+            </article>
+            <article class="rounded-lg border border-light-outline-variant bg-white p-4 shadow-sm">
+              <span class="material-symbols-outlined text-2xl text-light-primary" aria-hidden="true">account_tree</span>
+              <h3 class="mt-2 text-sm font-bold text-light-on-surface">2. DFA Validation</h3>
+              <p class="mt-1 text-xs leading-5 text-light-on-surface-variant">Check input patterns through state transitions.</p>
+            </article>
+            <article class="rounded-lg border border-light-outline-variant bg-white p-4 shadow-sm">
+              <span class="material-symbols-outlined text-2xl text-light-primary" aria-hidden="true">cloud_done</span>
+              <h3 class="mt-2 text-sm font-bold text-light-on-surface">3. Audit Log</h3>
+              <p class="mt-1 text-xs leading-5 text-light-on-surface-variant">Store claim outcomes in the transaction database.</p>
+            </article>
+          </section>
+        </section>
+
+        <aside class="flex flex-col gap-5 lg:col-span-5">
+          <article class="overflow-hidden rounded-xl border border-light-outline-variant bg-white shadow-lg">
+            <img src="assets/market-qr.jpg" alt="Customer using a phone to scan a QR code at a neighborhood market" class="h-52 w-full object-cover object-center sm:h-64">
+            <div class="p-4">
+              <h2 class="font-headline text-base font-bold text-light-primary">Digital Payments in Everyday Stores</h2>
+              <p class="mt-1 text-xs leading-5 text-light-on-surface-variant">The project is designed around the payment-verification needs of small, local merchants.</p>
+            </div>
+          </article>
+
+          <article class="rounded-xl border border-light-outline-variant bg-white p-5 shadow-lg">
+            <header class="mb-4 border-b border-light-outline-variant pb-3">
+              <h2 class="font-headline text-headline-md text-light-primary">Group Members</h2>
+              <p class="mt-1 text-xs text-light-on-surface-variant">BSCS 3-4 · Group 9</p>
+            </header>
+            <ul class="flex flex-col gap-2">
+              <li class="member-item"><span class="member-avatar">A</span><span>Person A</span></li>
+              <li class="member-item"><span class="member-avatar">B</span><span>Person B</span></li>
+              <li class="member-item"><span class="member-avatar">C</span><span>Person C</span></li>
+              <li class="member-item"><span class="member-avatar">D</span><span>Person D</span></li>
+            </ul>
+          </article>
+        </aside>
+      </div>
+    </div>
   </main>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <footer class="relative z-10 mt-auto border-t border-light-outline-variant bg-light-surface-container-low px-4 py-5">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 md:px-page-margin">
+      <p class="text-xs font-semibold text-light-on-surface-variant">Cash Me If You Can · GCash DFA Payment Verification</p>
+      <p class="text-xs text-light-on-surface-variant">BSCS 3-4 · Group 9</p>
+    </div>
+  </footer>
+
   <script src="app.js"></script>
 </body>
 </html>
